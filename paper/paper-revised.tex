@@ -1,0 +1,546 @@
+\documentclass{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{url}
+% Fallback definition for \capfont if undefined
+\providecommand{\capfont}{}
+
+\begin{document}
+
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/TQE.XXXX.DOI}
+
+% ===================== TITLE =====================
+\title{Error-Correction Overhead and End-of-Life Material Recoverability in Superconducting Quantum Computers}
+
+% ===================== AUTHORS =====================
+\author{\uppercase{Suriya Narayanan Rajavel}\authorrefmark{1},
+\uppercase{and Sara Behdad}\authorrefmark{2},
+\IEEEmembership{Member, IEEE}}
+\address[1]{University of Florida, Gainesville, FL 32611 USA (e-mail: suriyarajavel02@gmail.com)}
+
+\address[2]{Department of Industrial and Systems Engineering, University of Florida, Gainesville, FL 32611 USA (e-mail:sara.behdad@essie.ufl.edu)}
+\tfootnote{Funding / support statement, if any.}
+
+\markboth
+{Rajavel \headeretal: Error-Correction Overhead and End-of-Life Material Recoverability in Superconducting Quantum Computers}
+{Rajavel \headeretal: Error-Correction Overhead and End-of-Life Material Recoverability in Superconducting Quantum Computers}
+
+\corresp{Corresponding author: Suriya Narayanan Rajavel (e-mail: su.rajavel@ufl.edu).}
+
+% ===================== ABSTRACT =====================
+\begin{abstract}
+Superconducting quantum computers are large, cryogenic, material-intensive machines, and as they scale toward fault tolerance the number of physical qubits required to encode each reliable logical qubit grows rapidly. The environmental consequences of retiring this hardware have not been studied: the only published life cycle assessment of a quantum computer treats the end-of-life stage as a negligible residual. Here we assess the end-of-life stage of a superconducting quantum computer, quantifying how much of a decommissioned machine can be recovered and how that recoverable fraction depends on the machine's error-correction architecture. Using a published material inventory, we model four end-of-life routes---landfill, incineration, mechanical shredding with bulk-metal recovery, and full disassembly with targeted recovery---on a per-logical-qubit basis, with recovery rates and displacement credits drawn from the recycling literature. In the base case, disassembly reduces climate impact by roughly thirty percent relative to shredding even after accounting for its energy cost; under joint parameter uncertainty this advantage is likely but sensitive to disassembly energy, and becomes robust once gold recovery is included. The recoverable mass fraction falls from about one half at low error-correction overhead to roughly one eighth at fault-tolerant overhead, because higher overhead concentrates mass in control electronics for which no system-level recovery pathway is represented in the background database. The choice of error-correction code alone changes the recoverable fraction by a factor of roughly 1.6 to 2. Under the assumed superconducting-hardware scaling relationships, end-of-life recoverability is therefore strongly influenced by design-time decisions about the error-correction architecture.
+\end{abstract}
+
+\begin{keywords}
+Circular economy, critical materials, cryogenic systems, design for disassembly, design for recycling, electronic waste, end-of-life recovery, environmental impact, fault tolerance, gold recovery, life cycle assessment, material recovery, qubit overhead, quantum computing, quantum error correction, quantum hardware, recyclability, resource depletion, superconducting qubits, sustainable computing, sustainable hardware
+\end{keywords}
+
+
+\titlepgskip=-15pt
+\maketitle
+
+% ============================================================
+\section{Introduction}
+\label{sec:intro}
+
+\PARstart{Q}{uantum} computing is moving from single laboratory prototypes toward fleets of deployed machines. A superconducting quantum computer---the most widely deployed type---is not a chip but a room-scale system: a dilution refrigerator that holds the processor near absolute zero, surrounded by racks of control electronics, superconducting cabling, compressors, and gas-handling equipment. A recent inventory places a single such system at roughly nine tonnes of material \cite{cordier2025lca}. As the technology scales, these machines will be built, upgraded, and retired in growing numbers, creating a hardware waste stream that does not yet exist at scale but is entirely foreseeable. What happens to a quantum computer at the end of its life---how much of that material can be recovered, and how much is lost---has not been quantified.
+
+Life cycle assessment is the standard tool for this question, yet it has barely been applied to quantum hardware. The single published life cycle assessment of a quantum computer \cite{cordier2025lca} focuses on manufacturing and operation and, following common practice, treats the end-of-life stage with a ``cut-off'' that assigns no burden or benefit to disposal; end of life appears only as a rounding error against the machine's total footprint. A recent agenda-setting paper \cite{arora2024sustainable} identifies material recovery and responsible disposal as open problems for the field but does not model them. Two basic questions therefore remain unanswered: what fraction of a retired quantum computer is actually recoverable, and does that fraction depend on how the machine is designed?
+
+The second question has a distinctly quantum answer. Quantum computers correct errors by spreading the information of one reliable \emph{logical} qubit across many imperfect \emph{physical} qubits; the ratio between them---the error-correction overhead---sets how much hardware a given computation requires. Present-day machines operate at overheads ranging from a few to a few hundred physical qubits per logical qubit, and reaching practical fault tolerance is expected to demand on the order of a thousand \cite{googleqai2025surface, beverland2022assessing}. Because the control electronics and cabling scale with the number of physical qubits, while the refrigerator and its supporting structure scale far more slowly, the material composition of a quantum computer---and hence what can be recovered from it---shifts as the overhead grows. The overhead is itself a design choice: different error-correction codes reach the same logical capacity with very different physical-qubit counts \cite{bravyi2024qldpc}. End-of-life recoverability is thus coupled to an architectural decision made years earlier, at design time.
+
+This paper quantifies that coupling. Building on the published inventory \cite{cordier2025lca}, we model the end-of-life stage of a superconducting quantum computer under four routes spanning disposal to full material recovery, express the results per logical qubit so that machines of different overhead can be compared on equal terms, and evaluate recoverability across the full range of error-correction overhead and for competing error-correction codes. We find that full disassembly reduces climate impact by about thirty percent relative to mechanical shredding in the base case, even after it is charged its own disassembly energy, so recovery-oriented handling is likely worthwhile on its own terms and decisively so once gold recovery is included. More consequentially, the recoverable mass fraction falls steeply---from roughly one half to about one eighth---as overhead rises toward fault tolerance, because the added mass is concentrated in control electronics for which no system-level recovery pathway is represented in the selected database. At equal logical capacity, a low-overhead code recovers roughly 1.6 to 2 times the mass fraction of a high-overhead one. The materials that make recovery hard---the gold plating, helium-3, and superconducting wiring demanded by millikelvin operation---are specific to this class of machine.
+
+The contributions of this work are as follows:
+\begin{itemize}
+\item To the authors' knowledge, we provide the first quantitative comparison of end-of-life material-recovery pathways for superconducting quantum-computing hardware, quantifying the recoverable material fraction and the environmental trade-off between disposal and recovery routes on a per-logical-qubit basis.
+\item We show that modelled end-of-life recoverability is a decreasing function of quantum error-correction overhead under the assumed hardware-scaling relationships, and that the choice of error-correction code alone changes the recoverable fraction by a factor of roughly 1.6 to 2 (1.3 to 2.2 under joint uncertainty).
+\item We derive a design-for-recoverability argument specific to quantum hardware: because modelled recoverability is strongly influenced by architecture, it can be improved by decisions---code selection and the reduction of dispensable high-impact materials---made at design time.
+\end{itemize}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:background} reviews environmental assessment of quantum computing, end-of-life modelling, and error-correction overhead. Section~\ref{sec:methods} describes the inventory, functional unit, boundary, scenarios, and impact assessment. Section~\ref{sec:results} presents the scenario comparison, the recoverability--overhead relationship, and the effect of code choice. Section~\ref{sec:sensitivity} tests robustness, Section~\ref{sec:discussion} discusses design implications, and Sections~\ref{sec:limitations} and~\ref{sec:conclusion} give limitations and conclusions.
+
+% ============================================================
+% ============================================================
+\section{Background and Related Work}
+\label{sec:background}
+
+This work sits at the intersection of three literatures that have developed independently: the environmental assessment of quantum computing, the life-cycle modelling of end-of-life material recovery, and the study of quantum error-correction overhead. We review each in turn and show that no existing work connects them.
+
+\subsection{Environmental Assessment of Quantum Computing}
+\label{sec:bg-lca}
+The environmental study of quantum computing is recent and thin. The only published life cycle assessment of a complete quantum computer is that of Cordier \emph{et al.} \cite{cordier2025lca}, who inventoried a superconducting system of roughly nine tonnes and compared its cradle-to-grave impact against a high-performance supercomputer, finding the quantum machine the less impactful of the two per unit of run time. Their analysis is careful and forms the foundation of the present work, but it is directed at manufacturing and operation: the dominant contributor they identify is the gold coating of the cryostat, which drives 89--92\% of production impact across indicators despite being, in their own account, an optional element included for conservatism. Critically, they treat the end-of-life stage with a cut-off allocation---recyclable materials leave the system burden-free, and no recovery is modelled---so disposal appears only as a negligible residual, and they explicitly leave component lifespan and replacement to future work.
+
+The closest work to ours in intent is the agenda-setting paper of Arora and Kumar \cite{arora2024sustainable}, who frame the quantum computing lifecycle as embodied plus operational carbon offset by application value, and who identify end-of-life disposal as an open concern---naming modular design, salvage of reusable components, and responsible recovery of rare-earth materials as opportunities. That discussion is qualitative: it proposes no model, reports no recoverable fraction, and does not connect disposal to hardware architecture. Our contribution is to quantify what they identify.
+
+A parallel and more developed strand addresses the \emph{energy} of quantum computing rather than its materials. Auff\`eves \cite{auffeves2022qei} called for a dedicated energetics framework for quantum technologies; Fellous-Asiani \emph{et al.} \cite{fellousasiani2023optimizing} analysed resource efficiency across the full stack; a recent cross-modality study finds superconducting qubits perform roughly ten times more operations per unit energy than photonic ones \cite{carrascocodina2026energy}; and full-system energy models on operating hardware show present-day consumption dominated by the repeated sampling of error mitigation \cite{niu2026fullsystem}. This literature concerns use-phase energy, not end-of-life material. Finally, a nascent materials-criticality literature examines the supply side---the critical and scarce inputs quantum hardware demands \cite{cho2026quantum, elliott2026mineral}---but stops at acquisition and does not address recovery. To our knowledge, no published work models end-of-life material recovery for any quantum computing modality.
+
+\subsection{End-of-Life Modelling and Material Recovery}
+\label{sec:bg-eol}
+The methods this work applies are, by contrast, mature. The governing standard, ISO~14044 \cite{iso2006_14044}, defines the treatment of recycling through allocation, and the choice of allocation method materially affects results: a cut-off approach, as used by Cordier \emph{et al.}, assigns no credit to recovered material, whereas an avoided-burden (system-expansion) approach credits recovery with the primary production it displaces \cite{toniolo2017allocation}. That credit must be tempered, because recovered material displaces primary material only partially; Zink \emph{et al.} formalise this through a market-based substitution ratio below unity \cite{zink2016marketbased}. A second methodological hazard is the conflation of a laboratory extraction yield with a system-level recovery rate---the fraction actually recovered across collection, sorting, and refining---a distinction quantified for precious metals in electronic waste by Bigum \emph{et al.} and Chancerel \emph{et al.} \cite{bigum2012metal, chancerel2009precious}. Authoritative recovery statistics for the bulk metals relevant here are well established: for metals generally \cite{graedel2011recycling}, and specifically for aluminium \cite{cullen2013aluminium}, steel \cite{daehn2017copper}, and copper \cite{ruhrberg2006copper}.
+
+This machinery has been applied to comparable capital equipment---low-volume, high-value systems containing critical materials---but not to quantum hardware. End-of-life and circular-economy assessments exist for magnetic-resonance-imaging systems and their superconducting magnets \cite{horn2025mri}, for rare-earth permanent-magnet assemblies evaluated across competing recovery pathways \cite{jin2016ndfeb}, for large accelerator and research infrastructure \cite{wakeling2026accelerator}, and for data-centre hardware at the device level \cite{whitehead2015datacentre}. These studies establish both the method and the precedent of a per-device functional unit for recovery-pathway comparison; none concerns a machine whose material composition depends on an error-correction parameter.
+
+\subsection{Error-Correction Overhead and Hardware Scaling}
+\label{sec:bg-qec}
+The quantity that makes quantum hardware distinctive here is the physical-to-logical qubit overhead of quantum error correction. A logical qubit is encoded redundantly across many physical qubits, and the number required grows as the target logical error rate falls. The surface code, the leading approach, has recently been demonstrated below its error-correction threshold, with a distance-seven logical qubit realized on roughly one hundred physical qubits \cite{googleqai2025surface}. Resource estimates for practically useful computation point substantially higher, to overheads on the order of a thousand physical qubits per logical qubit at the error rates fault tolerance demands \cite{beverland2022assessing}. This overhead is not fixed: quantum low-density parity-check (qLDPC) codes reach the same logical capacity with far fewer physical qubits---one construction encodes twelve logical qubits in 288 physical qubits, against roughly three thousand for a surface-code equivalent, an order-of-magnitude reduction \cite{bravyi2024qldpc}. Overhead also varies by hardware modality; reconfigurable neutral-atom processors, for instance, implement error correction on an entirely different physical platform \cite{bluvstein2023logical}. Throughout this literature, overhead is treated as a matter of qubit count, control complexity, and energy---its consequences for the mass and material composition of the machine, and hence for what can be recovered when the machine is retired, are unexamined.
+
+\subsection{Summary}
+\label{sec:bg-summary}
+These three strands remain disconnected. The quantum LCA literature stops at manufacturing and operation and treats disposal as a residual; the end-of-life literature offers a mature, validated method that has never been applied to quantum hardware; and the error-correction literature quantifies overhead without regard to its material footprint. No existing work connects error-correction architecture to end-of-life material outcomes. Establishing that connection---quantitatively, and on a per-logical-qubit basis---is the contribution of this paper.
+% ============================================================
+% ============================================================
+\section{Materials and Methods}
+\label{sec:methods}
+
+We assessed the end-of-life stage of a superconducting quantum computer using life cycle assessment (LCA), the standardized method for quantifying the environmental burdens of a product across its life stages \cite{iso2006_14044}. The analysis proceeds in four steps: it inherits a published material inventory of the machine; defines a functional unit and system boundary appropriate to hardware whose size is set by its error-correction architecture; models four competing end-of-life routes under a consistent set of recovery, displacement, and energy assumptions; and evaluates the resulting burdens as a continuous function of quantum error correction (QEC) overhead. All life cycle calculations were performed in openLCA 2.6.1 with the United States Life Cycle Inventory database (USLCI, version 1.2026-06.0) as the background dataset, and impacts were characterized with the ReCiPe 2016 midpoint method \cite{huijbregts2017recipe}. Every parameter, its value, and its source are given below so that the analysis can be reproduced in full.
+
+\subsection{Inventory and Reconstruction}
+\label{sec:m-inventory}
+The foreground inventory---the bill of materials of the machine---was taken from the environmental LCA of a superconducting quantum computer reported by Cordier \emph{et al.} \cite{cordier2025lca}, which is, to our knowledge, the only published life cycle inventory of quantum computing hardware. We rebuilt their supplementary inventory independently and reconciled it to their reported total, obtaining 9\,620.406~kg distributed across 231 mass-bearing line items; the reconstructed total matches the published figure to within $2\times10^{-6}$~kg, confirming that no item is double-counted or omitted. Each line item carries a material, a finished mass, and a corresponding USLCI process.
+
+Cordier \emph{et al.} model two hardware configurations, both realizing 100 logical qubits. Their baseline configuration uses a physical-to-logical overhead of 7 and a QEC multiplexing factor of 4, and comprises 6 dilution-refrigerator cryostats, 3 gas-handling systems, 6 compressors, and 1 control unit. Their scaled configuration uses an overhead of 1\,000 and a multiplexing factor of 20, and comprises 10 cryostats, 5 gas-handling systems, 10 compressors, and 2 control units. Only the baseline configuration is itemized at the component level; the scaled configuration is defined by these subsystem counts together with a QEC-electronics term that scales with the number of physical qubits per multiplexing line. That term equals $100 \times (\text{overhead}) / (\text{multiplexing factor})$ units per line, giving 175 units at the baseline and 5\,000 units at the scaled configuration---a factor of 28.6---while the cryostat count rises by a factor of only 1.67 across the same range.
+
+To obtain the material inventory at any overhead between these two points, we assigned each material stream to the physical quantity that governs it. Structural, thermal, and shielding materials---aluminium, steel, brass, nitrogen, other structural materials, plastics, and the gold coating---scale with cryostat count. The control electronics and superconducting cabling scale with physical-qubit count, through the QEC-electronics term above. Copper, which appears both in cryostat thermal stages and in cabling, was split equally between the two drivers. At the baseline configuration the stream masses are: electronics and cabling, 2\,686.8~kg; aluminium, 3\,107.6~kg; steel, 2\,685.7~kg; copper, 626.0~kg; other structural materials, 245.3~kg; brass, 108.0~kg; nitrogen, 101.6~kg; and plastics, 59.3~kg; these sum to the reconciled system mass. The gold coating, 1.235~kg, is carried by the source inventory outside its mass balance---as a plating input without a net-product mass---and is therefore tracked separately; it does not contribute to the 9\,620.406~kg total.
+
+
+% ---- Table: material inventory ----
+\begin{table}[t]
+\caption{Material inventory of the baseline machine, reconciled from the source bill of materials, with the physical driver by which each stream scales with error-correction overhead. The gold coating is carried by the source outside its mass balance and is tracked separately.}
+\label{tab:inventory}
+\centering
+\begin{tabular}{lcc}
+\hline
+Material stream & Mass (kg) & Scaling driver \\
+\hline
+Aluminium              & 3\,107.6 & Cryostat count \\
+Steel                  & 2\,685.7 & Cryostat count \\
+Electronics and cabling& 2\,686.8 & Physical-qubit count \\
+Copper                 & 626.0    & Both (split) \\
+Other structural       & 245.3    & Cryostat count \\
+Brass                  & 108.0    & Cryostat count \\
+Nitrogen               & 101.6    & Cryostat count \\
+Plastics               & 59.3     & Cryostat count \\
+\hline
+\textbf{Total}         & \textbf{9\,620.4} & \\
+\hline
+Gold coating (off-balance)$^{\mathrm{a}}$ & 1.235 & Cryostat count \\
+\hline
+\multicolumn{3}{p{0.9\columnwidth}}{$^{\mathrm{a}}$Plating input carried without a net-product mass; not included in the system total.}
+\end{tabular}
+\end{table}
+
+Reconstructing the higher-overhead inventory from the source's published subsystem scaling, rather than from a re-itemized bill of materials, is an approximation. It relies on the scaling relationships being those defined by Cordier \emph{et al.}, which they are, and its consequences are examined in Section~\ref{sec:limitations}.
+
+\subsection{Functional Unit and System Boundary}
+\label{sec:m-boundary}
+The functional unit is the end-of-life management of the hardware required to realize \emph{one logical qubit}. The logical qubit is the unit of fault-tolerant computational function the machine delivers; unlike total system mass, which rises roughly tenfold across the overhead range studied here, it is invariant across error-correction architectures, and is therefore the correct basis for comparing machines built at different overheads. Because the source configurations each realize 100 logical qubits, per-logical-qubit quantities are obtained by dividing system-level quantities by 100. All results are reported on this basis.
+
+The system boundary is gate-to-grave: it opens at the moment the machine is decommissioned and closes at final disposal or the point at which recovered material re-enters production. Within the boundary we model mechanical processing (shredding) or manual disassembly, material recovery, and disposal of residual fractions to landfill or incineration. Manual disassembly energy is charged explicitly to the disassembly route, for reasons given in Section~\ref{sec:m-scenarios}. Two second-order terms are excluded from the base case and examined in sensitivity (Section~\ref{sec:sensitivity}): transport from the point of decommissioning to the treatment facility, which contributes a few hundred kilograms of CO$_2$-equivalent applied approximately equally to all four routes and therefore does not affect the comparison between them; and the mechanical energy of shredding, which is roughly an order of magnitude smaller than the manual-disassembly energy and whose omission is conservative with respect to the disassembly route---the route this work finds advantageous---since it is the competing shred route that would carry it.
+
+Helium is excluded from the boundary. The source inventory contains only 0.078~kg of helium because it treats the refrigerant circuit as closed and accounts for helium in production alone; no quantitative reclaim efficiency for helium-3 recovered from decommissioned dilution refrigerators has been published, so we exclude it explicitly rather than model it on an unsupported assumption. Figure~\ref{fig:boundary} shows the boundary and the four routes.
+
+% ---- Figure 1: system boundary and scenarios ----
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig1-boundary-scenarios.png}
+\caption{System boundary and the four end-of-life routes. Production and use are inherited from the source inventory and lie outside the boundary; the study evaluates the end-of-life stage, from decommissioning through treatment to either material recovery or disposal.}
+\label{fig:boundary}
+\end{figure}
+
+\subsection{Recovery Scenarios}
+\label{sec:m-scenarios}
+Four end-of-life routes were modelled, spanning the range of plausible practice from no recovery to full component separation.
+
+\emph{Landfill} applies the cut-off approach used by Cordier \emph{et al.}: recyclable materials leave the system burden-free and receive no recovery credit. It reproduces their end-of-life treatment and serves as the baseline against which the other routes are measured. \emph{Incineration} routes combustible fractions to incineration without energy recovery and provides a lower-bound reference. \emph{Shred and recycle} mechanically shreds the whole machine and recovers bulk metals at the rates achievable from mixed shredded feed. \emph{Disassemble and recover} separates the machine into components before treatment, which raises the recoverable fraction of the separated streams and, critically, routes the precious-metal-bearing fraction to a dedicated copper/precious-metal recovery process rather than allowing it to be lost in a bulk shredder.
+
+For the two recovery routes we used avoided-burden (system-expansion) accounting, in which recovered material earns an environmental credit equal to the primary production it displaces \cite{iso2006_14044,toniolo2017allocation}. Recovered metal does not displace primary metal one-for-one, however, because secondary supply depresses primary demand only partially; following the market-based displacement framework of Zink \emph{et al.} \cite{zink2016marketbased}, each credit was scaled by a substitution ratio below unity---0.90 for aluminium and steel, and 0.85 for copper and brass. The disassemble-and-recover route was additionally charged the energy of manual disassembly, taken as 0.3~kWh per kilogram of system mass (2\,886~kWh for the full machine) at a grid carbon intensity of 0.4~kg~CO$_2$-eq per kWh. Charging the disassembly route for its own energy, while treating the smaller mechanical-shredding energy of the competing route as second-order, biases the comparison against disassembly and so does not overstate its benefit.
+
+System-level recovery rates were drawn from the recovery and industrial-ecology literature, with care to distinguish a \emph{system-level} recovery rate---the fraction of material in a discarded product that is actually recovered across the full collection, sorting, and refining chain---from a \emph{laboratory} extraction yield, which measures only the recovery achievable once material has already reached the recovery process \cite{bigum2012metal,chancerel2009precious,graedel2011recycling}. The rates used are given in Table~\ref{tab:rates}. Bulk-metal rates were sourced for aluminium \cite{cullen2013aluminium}, steel \cite{daehn2017copper}, and copper \cite{ruhrberg2006copper}; the reduced recovery of copper bound in coaxial cabling relative to bulk copper scrap is examined as a sensitivity (Section~\ref{sec:sensitivity}) rather than applied in the base case. Brass, for which no dedicated USLCI process exists, is credited as copper at its 65\% copper content. The bulk electronics and cabling stream is assigned zero bulk recovery and treated as landfilled in every scenario because no applicable system-level recovery pathway for it is represented in the USLCI database---a limitation of the selected background data rather than a statement that such recovery is physically impossible; the trace precious-metal content of that stream is accounted for only through the gold pathway described below.
+
+% ---- Table I: recovery rates ----
+\begin{table}[t]
+\caption{System-level end-of-life recovery rates and displacement ratios used for the two recovery routes. Rates are the fraction of each stream recovered; the displacement ratio scales the avoided-burden credit for primary production. A dash denotes not applicable.}
+\label{tab:rates}
+\centering
+\begin{tabular}{lccc}
+\hline
+Material stream & Shred & Disassemble & Displacement \\
+\hline
+Aluminium                 & 0.45 & 0.65 & 0.90 \\
+Steel                     & 0.85 & 0.85 & 0.90 \\
+Copper                    & 0.53 & 0.53 & 0.85 \\
+Brass (as Cu, 65\%)       & 0.00 & 0.53 & 0.85 \\
+Electronics/cabling (bulk)& 0.00 & 0.00 & --   \\
+Gold plating              & 0.00 & 0.18 & --   \\
+\hline
+\end{tabular}
+\end{table}
+
+The gold plating is the decisive and least-certain stream. When the machine is shredded, gold plated at micrometre thickness on structural substrates reports to slag and is lost, giving a recovery rate of zero in the shred route. It is recoverable only when disassembly routes the plated components to a precious-metal smelter, and even then only at the field-to-refinery rate reported for precious metals in waste electrical and electronic equipment, taken here as 0.18; recovery of micrometre-scale plating is not separately practised at system scale, so this rate is carried as a bounded sensitivity variable in Section~\ref{sec:sensitivity}. Because USLCI contains no primary-gold production process, the gold credit was computed outside the database using published gold-mining impact factors and then combined with the openLCA result. Primary-gold global-warming factors span 10\,700 to 55\,500~kg~CO$_2$-eq per kilogram across the mining LCA literature \cite{chen2018gold,norgate2012gold}; we adopt a conservative value of 16\,000~kg~CO$_2$-eq per kilogram for the base case and carry the full range in sensitivity. Recovered (secondary) gold is taken at approximately 1\,000~kg~CO$_2$-eq per kilogram. The corresponding mineral-resource-scarcity characterization factor for gold, read directly from the ReCiPe 2016 method as implemented in openLCA to ensure internal consistency, is approximately 52~kg~Cu-eq per kilogram---the highest of any metal in the method, reflecting a surplus-ore potential of order $5.5\times10^{4}$~kg of additional ore extracted per kilogram of gold.
+
+\subsection{Scaling with QEC Overhead}
+\label{sec:m-scaling}
+To obtain end-of-life outcomes as a continuous function of error-correction overhead, we swept the physical-to-logical overhead from 7 to 1\,000. At each point we scaled every material stream by its governing driver (Section~\ref{sec:m-inventory}), recomputed the total and per-logical-qubit mass, evaluated the recoverable fraction using the disassemble-and-recover rates of Table~\ref{tab:rates}, and re-ran the recovery scenarios. Between the two configurations reported by Cordier \emph{et al.}, the multiplexing factor (4 to 20) and the cryostat count (6 to 10) were interpolated log-linearly in overhead; this interpolation is an explicit modelling assumption, adopted because the source specifies these quantities only at its two endpoints.
+
+We further evaluated the effect of QEC \emph{code choice} at fixed logical capacity. For a representative target of 12 logical qubits, a surface-code implementation requires on the order of 3\,000 physical qubits, whereas a quantum low-density parity-check (qLDPC) memory of the bivariate-bicycle family realizes the same 12 logical qubits in 288 physical qubits \cite{bravyi2024qldpc}---an effective physical-to-logical overhead of roughly 250 versus 24. We evaluated the recoverable fraction at each of these two effective overheads to isolate the influence of code choice from that of scale. Overhead figures for the surface code are consistent with recent below-threshold demonstrations on superconducting hardware; the two-endpoint scaling and its assumptions are the same as those used for the continuous sweep.
+
+\subsection{Impact Assessment}
+\label{sec:m-lcia}
+Impacts were characterized with the ReCiPe 2016 midpoint method under the hierarchist perspective \cite{huijbregts2017recipe}, mapped to the Federal Elementary Flow List, which is the flow nomenclature of the USLCI background database. Of the eighteen midpoint indicators, we report global warming (kg~CO$_2$-eq) and mineral resource scarcity (kg~Cu-eq) as the headline indicators. These are governed respectively by energy use and by primary-resource extraction, are the two indicators most directly relevant to a material-recovery study, and---unlike the trace-emission-driven indicators---are robust to the choice of background dataset. All eighteen indicators are reported in the supplementary material.
+
+% ---- Table: LCI process mapping ----
+\begin{table}[t]
+\caption{Mapping of each material stream to its background process in the USLCI database: the avoided-production process credited for recovered material, and the disposal process for the residual fraction. Impacts characterized with ReCiPe 2016 midpoint (hierarchist).}
+\label{tab:datasets}
+\centering
+\begin{tabular}{lll}
+\hline
+Stream & Avoided-production process & Residual process \\
+\hline
+Aluminium & Aluminum ingot; production & Mixed metals, \\
+          & mix; at plant             & landfilled \\
+Steel     & Steel; plate; at plant    & Structural steel, \\
+          &                           & landfilled \\
+Copper    & Copper; primary; at       & Mixed metals, \\
+          & refinery                  & landfilled \\
+Brass     & Copper; primary; at       & Mixed metals, \\
+          & refinery ($65\%$ Cu)      & landfilled \\
+Electronics & None (no recovery       & Mixed electronics, \\
+ and cabling & route in database)     & landfilled \\
+Plastics  & None                      & Mixed plastics, \\
+          &                           & landfilled \\
+Gold      & Literature factors,       & Lost to slag \\
+ coating  & external$^{\mathrm{a}}$   & (shred route) \\
+\hline
+\multicolumn{3}{p{0.9\columnwidth}}{$^{\mathrm{a}}$No primary-gold process exists in USLCI; the gold credit is computed outside the database (Section~\ref{sec:m-scenarios}).}
+\end{tabular}
+\end{table}
+
+The toxicity indicators are computed but flagged as unreliable for this analysis. Several USLCI metal datasets embed end-of-life recycling credits as negative elementary-flow emissions; a representative case is a steel dataset carrying a negative zinc emission of $-6.4\times10^{-5}$~kg per kilogram. When such a dataset is used as an avoided product, the sign of those embedded flows inverts, producing a spurious positive toxicity burden. Because the effect is consistent across all scenarios, it does not affect the comparison between them, but it renders the absolute toxicity values untrustworthy; the two headline indicators are unaffected, as they are not driven by the embedded trace flows. This dataset behaviour---that background datasets containing embedded end-of-life credits produce sign inversions when used as avoided products---is itself reported as a methodological finding in Section~\ref{sec:discussion}. A further consequence of the background database is that absolute impact magnitudes are not directly comparable to those of Cordier \emph{et al.}, who used a different database (ecoinvent) and characterization method (IMPACT World+); the comparisons drawn in this work are therefore between scenarios within a single consistent modelling framework, a point stated explicitly wherever such comparisons are made. As a robustness check, all impact assessments were repeated with the TRACI~2.2 method, which mapped to the same flow list without altering the direction or relative magnitude of any reported result.
+
+
+\subsection{Model Verification and Reproducibility}
+\label{sec:m-reproducibility}
+All results in this paper can be traced to one of three sources, each identified where it is reported: (i) direct outputs of the openLCA model, which produce the scenario impacts of Table~\ref{tab:scenarios} and the sensitivity of Sections~\ref{sec:s-metals} and~\ref{sec:s-energy}; (ii) analytical calculations with the scaling model of Section~\ref{sec:m-scaling}, which produce the recoverability results of Tables~\ref{tab:sweep} and~\ref{tab:mcresults} and Figures~\ref{fig:composition} to~\ref{fig:code}; and (iii) calculations performed outside openLCA, namely the gold credit of Section~\ref{sec:m-scenarios} and the calibrated climate surrogate of Section~\ref{sec:s-montecarlo}.
+
+The openLCA model was built in openLCA version 2.6.1 on the USLCI database, version 1.2026-06.0, obtained from the Federal LCA Commons. Impacts were characterized with the ReCiPe 2016 midpoint method (hierarchist perspective) as distributed for the Federal Elementary Flow List version 1.2, with TRACI~2.2 as a cross-check. End-of-life allocation uses the cut-off approach for the landfill and incineration routes and avoided-burden system expansion for the two recovery routes, with the displacement ratios of Table~\ref{tab:rates}. Avoided-production and disposal processes are linked to their providers as listed in Table~\ref{tab:datasets}, with providers resolved by openLCA's default linking to the single available process for each flow. Recovery rates are implemented as global parameters (\texttt{rr\_aluminium}, \texttt{rr\_steel}, \texttt{rr\_copper} for the shred route; \texttt{rr\_al\_d}, \texttt{rr\_steel\_d}, \texttt{rr\_cu\_d}, \texttt{rr\_brass\_d} for the disassembly route), so that every avoided-product and residual amount is an explicit formula in the recovery rate and displacement ratio. The disassembly route carries an electricity input of 2\,886~kWh from the US grid-mix process. One product system is defined per route; each is calculated with the settings above and reproduces the values of Table~\ref{tab:scenarios} directly.
+
+The complete openLCA model, exported in JSON-LD format with all four product systems and their calculation setup, together with the scaling-model and Monte Carlo scripts, the reconciled inventory, and the gold and surrogate calculations, is provided as supplementary material and in a public repository at \url{https://github.com/Suriya-002/qc-eol-recoverability}. A reader can import the model into openLCA and regenerate every openLCA result, and execute the scripts to regenerate every analytical result, without reconstructing the system.
+
+% ============================================================
+% ============================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Scenario Comparison at Baseline Overhead}
+\label{sec:r-scenarios}
+Table~\ref{tab:scenarios} reports the four end-of-life routes for the baseline machine (100 logical qubits at an overhead of seven physical qubits per logical qubit); per-logical-qubit values are one-hundredth of those shown. The two disposal routes carry a net burden---incineration far larger than landfill, as the combustion of electronics and plastics releases carbon that inert landfill does not---while both recovery routes yield a net credit. The full spread from the worst route (incineration) to the best (disassembly with gold recovery) is roughly 25\,100~kg~CO$_2$-eq for the machine, or about 251~kg~CO$_2$-eq per logical qubit, decided entirely by how the machine is handled at retirement.
+
+% ---- Table II: scenario comparison ----
+\begin{table}[t]
+\caption{End-of-life impact of the four routes for the baseline 100-logical-qubit machine. Negative values are net environmental credits from avoided primary production. Per-logical-qubit values are one-hundredth of those listed.}
+\label{tab:scenarios}
+\centering
+\begin{tabular}{lcc}
+\hline
+End-of-life route & Global warming & Mineral resource \\
+ & (kg CO$_2$-eq) & scarcity (kg Cu-eq) \\
+\hline
+Incineration                 & $+10\,237$ & $+0.00072$ \\
+Landfill (cut-off)           & $+253$     & $+0.00179$ \\
+Shred and recycle            & $-8\,898$  & $-77.5$ \\
+Disassemble and recover      & $-11\,547$ & $-86.2$ \\
+\quad + gold recovery$^{\mathrm{a}}$ & $-14\,882$ & $-97.7$ \\
+\hline
+\multicolumn{3}{p{0.9\columnwidth}}{$^{\mathrm{a}}$Combines the openLCA base-metal result with the literature gold credit (Section~\ref{sec:m-scenarios}); gold is not represented in the background database.}
+\end{tabular}
+\end{table}
+
+The comparison exposes two results. First, cut-off allocation renders material loss invisible. The landfill and incineration routes differ from each other by four orders of magnitude in global warming, yet in mineral resource scarcity they are indistinguishable---0.00179 and 0.00072~kg~Cu-eq---despite the fact that landfilling the machine discards more than six tonnes of aluminium, steel, and copper plus its gold coating. Because cut-off assigns no burden to discarded material, the destruction of those resources does not register in the accounting. Only when recovery is credited under avoided-burden accounting does the resource dimension appear, at $-77.5$ to $-97.7$~kg~Cu-eq: a shift of roughly five orders of magnitude for the same physical machine.
+
+Second, in the base case, full disassembly outperforms mechanical shredding even after paying for itself. On the base metals alone, and after the disassembly route is charged its own 2\,886~kWh of disassembly energy while the shred route is not, disassembly reduces global warming by 30\% ($-11\,547$ versus $-8\,898$~kg~CO$_2$-eq) and mineral resource scarcity by 11\% ($-86.2$ versus $-77.5$~kg~Cu-eq) relative to shredding. Recovery-oriented handling is therefore worthwhile on its environmental merits in the base case; the robustness of this advantage under joint parameter uncertainty is examined in Section~\ref{sec:s-montecarlo}.
+
+The gold coating sharpens this further and illustrates why recovery route matters. Gold plated at micrometre thickness is lost to slag when the machine is shredded, but is partially recovered when disassembly routes the plated components to a precious-metal smelter. At our conservative primary-gold factor of 16\,000~kg~CO$_2$-eq per kilogram and an 18\% field-to-refinery recovery rate, the recovered gold adds a credit of 3\,335~kg~CO$_2$-eq to the disassembly route alone, widening its advantage over shredding from 30\% to roughly 67\%. This gold credit is carried by 0.2~kg of recovered metal---a hundredth of a percent of system mass---and its sensitivity to the assumed impact factor and recovery rate is examined in Section~\ref{sec:sensitivity}.
+
+\subsection{Recoverability Versus QEC Overhead}
+\label{sec:r-curve}
+Extending the analysis across the full range of error-correction overhead reveals the paper's central result: under the assumed scaling relationships, the fraction of a quantum computer's mass that can be recovered at end of life falls steeply as the machine scales toward fault tolerance. Table~\ref{tab:sweep} and Figure~\ref{fig:recover} report the recoverable mass fraction as the physical-to-logical overhead rises from 7 to 1\,000. The recoverable fraction falls from 48.8\% at low (near-term) overhead to 12.7\% at the fault-tolerant overhead of 1\,000, a decline of 36 percentage points.
+
+% ---- Table III: recoverability vs overhead ----
+\begin{table}[t]
+\caption{Recoverable mass fraction, total mass, and control-electronics share of mass as a function of quantum error-correction overhead, evaluated analytically with the scaling model of Section~\ref{sec:m-scaling}. Mass per logical qubit is the total divided by the 100 logical qubits realized at every point.}
+\label{tab:sweep}
+\centering
+\begin{tabular}{cccc}
+\hline
+Overhead & Recoverable & Mass per logical & Electronics \\
+(phys./log.) & fraction (\%) & qubit (kg) & share (\%) \\
+\hline
+7    & 48.8 & 96.2  & 27.9 \\
+15   & 46.2 & 112.8 & 31.6 \\
+30   & 41.5 & 138.3 & 38.3 \\
+50   & 37.1 & 166.6 & 44.6 \\
+100  & 30.5 & 226.2 & 54.0 \\
+200  & 24.0 & 327.5 & 63.3 \\
+300  & 20.5 & 418.7 & 68.2 \\
+500  & 16.7 & 586.7 & 73.7 \\
+700  & 14.6 & 743.8 & 76.7 \\
+1000 & 12.7 & 967.4 & 79.3 \\
+\hline
+\end{tabular}
+\end{table}
+
+% ---- Figure 3: recoverability curve ----
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3-recoverability.png}
+\caption{Recoverable mass fraction as a function of error-correction overhead, evaluated with the scaling model. The fraction falls from 48.8\% near term to 12.7\% at fault-tolerant overhead. The shaded band spans an assumed bulk-electronics recovery rate from 0\% (base case) to 26\%; the decline persists across the band.}
+\label{fig:recover}
+\end{figure}
+
+Expressed on the functional unit, the effect is stronger still, because the hardware required per logical qubit grows as overhead rises: the total mass increases roughly tenfold across the range, from 96.2 to 967.4~kg per logical qubit. Combining the rising mass with the falling recoverable fraction, the \emph{unrecoverable} mass per logical qubit---the material that must be landfilled or incinerated for each unit of computational function delivered---increases from 49.3 to 844.6~kg, a factor of 17.
+
+The mechanism is a shift in material composition, shown in Figure~\ref{fig:composition}. The control electronics and superconducting cabling scale with the number of physical qubits (a factor of 28.6 across the range), while the cryostat and its structural, thermal, and shielding materials scale far more slowly with cryostat count (a factor of 1.67). As overhead rises, the electronics stream therefore grows from 27.9\% to 79.3\% of system mass and comes to dominate the machine. Because no applicable system-level recovery pathway for this stream is represented in the USLCI database, it is assigned zero bulk recovery and treated as landfilled throughout---a modelling limitation rather than a physical impossibility, tested in Section~\ref{sec:s-electronics}---and the growth of that unrecovered fraction mechanically drives down the recoverable fraction of the whole. The decline is not an artefact of the zero-recovery assumption: the shaded band in Figure~\ref{fig:recover} shows that even crediting the electronics stream with a 26\% recovery rate, the recoverable fraction still falls from 56.0\% to 33.3\% across the range.
+
+% ---- Figure 2: composition ----
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig2-composition.png}
+\caption{Material composition of the machine as a function of error-correction overhead, from the scaling model. Control electronics and cabling, which scale with physical-qubit count, grow from 27.9\% to 79.3\% of system mass and displace the recoverable structural metals.}
+\label{fig:composition}
+\end{figure}
+
+\subsection{The Role of Code Choice}
+\label{sec:r-code}
+Because the overhead depends on the choice of error-correction code, modelled recoverability reflects an architectural decision as well as scale. This comparison is a first-order architecture scenario analysis: it isolates the effect of physical-qubit overhead while holding every other hardware assumption fixed. Actual implementations may differ in connectivity, measurement requirements, decoder hardware, wiring, ancilla qubits, and multiplexing, none of which the scaling model resolves. Figure~\ref{fig:code} compares two codes delivering the same logical capacity of twelve logical qubits. A surface-code implementation requires on the order of 3\,000 physical qubits---an effective overhead of about 250---and yields a recoverable fraction of 22.0\%. A quantum low-density parity-check code of the bivariate-bicycle family realizes the same twelve logical qubits in 288 physical qubits, an effective overhead of about 24, and yields a recoverable fraction of 43.2\%. The low-overhead code therefore recovers close to twice the mass fraction of the surface code at identical logical capacity in the base case (a factor of 1.96); under joint parameter uncertainty the median factor is 1.6, with a 95\% interval of 1.3 to 2.2 (Section~\ref{sec:s-montecarlo}). The choice of error-correction code, made at design time and for reasons of qubit economy, thus strongly influences the modelled end-of-life recoverability of the resulting hardware.
+
+% ---- Figure 4: code choice ----
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4-code-choice.png}
+\caption{Recoverable mass fraction for two error-correction codes at equal logical capacity (12 logical qubits), from the scaling model. The lower-overhead qLDPC code recovers roughly twice the mass fraction of the surface code in the base case; see Section~\ref{sec:s-montecarlo} for the uncertainty range.}
+\label{fig:code}
+\end{figure}
+
+% ============================================================
+% ============================================================
+\section{Sensitivity Analysis}
+\label{sec:sensitivity}
+
+The results rest on parameters that carry genuine uncertainty: recovery rates drawn from the literature, an assumed gold impact factor, an energy charge for disassembly, and an excluded transport term. We test each individually in Sections~\ref{sec:s-gold} to~\ref{sec:s-reconstruction}, and then assess their joint effect probabilistically in Section~\ref{sec:s-montecarlo}. Two parameters, the gold impact factor and the bulk-electronics recovery rate, dominate the uncertainty and are treated first and most fully.
+
+\subsection{Gold Impact Factor and Recovery Rate}
+\label{sec:s-gold}
+The gold credit is the largest single lever on the disassembly route and the least certain, for two reasons: the impact of primary gold production varies widely with ore grade and mining energy, and the recovery of micrometre-scale plating is not practised at system scale, so its rate is an estimate rather than a measured value. We therefore vary both jointly. Table~\ref{tab:goldsens} reports the gold credit and the resulting disassembly-route total across the full range of published primary-gold global-warming factors, from 10\,700 to 55\,500~kg~CO$_2$-eq per kilogram \cite{chen2018gold, norgate2012gold}, at the base-case recovery rate of 18\%.
+
+% ---- Table IV: gold sensitivity ----
+\begin{table}[t]
+\caption{Sensitivity of the disassembly route to the assumed primary-gold impact factor, at an 18\% gold recovery rate. The gold credit is computed outside openLCA and combines with the base-metal disassembly result ($-11\,547$~kg~CO$_2$-eq); it is compared against the shred route ($-8\,898$~kg~CO$_2$-eq).}
+\label{tab:goldsens}
+\centering
+\begin{tabular}{cccc}
+\hline
+Primary gold & Gold credit & Disassembly & Advantage over \\
+(kg CO$_2$-eq/kg) & (kg CO$_2$-eq) & total & shred (\%) \\
+\hline
+10\,700 & $-2\,159$ & $-13\,706$ & 54 \\
+12\,200 & $-2\,492$ & $-14\,039$ & 58 \\
+16\,000$^{\mathrm{a}}$ & $-3\,335$ & $-14\,882$ & 67 \\
+18\,000 & $-3\,780$ & $-15\,327$ & 72 \\
+25\,000 & $-5\,335$ & $-16\,882$ & 90 \\
+55\,500 & $-12\,116$ & $-23\,663$ & 166 \\
+\hline
+\multicolumn{4}{p{0.9\columnwidth}}{$^{\mathrm{a}}$Base case. Gold credit $=$ (primary $-$ secondary) $\times$ recovered mass, with secondary gold at 1\,000~kg~CO$_2$-eq/kg and 0.222~kg recovered (18\% of 1.235~kg).}
+\end{tabular}
+\end{table}
+
+The disassembly route's advantage over shredding ranges from 54\% at the lowest published gold factor to 166\% at the highest, against 30\% with no gold recovery at all. The conclusion that disassembly outperforms shredding is therefore insensitive to the gold factor: even the most conservative value in the literature strengthens the advantage substantially, and no value reverses it. The recovery rate itself spans 0 to 26\% in the field-to-refinery data for precious metals in electronic waste \cite{bigum2012metal}; at the base-case gold factor this varies the gold credit linearly, from zero (recovering the 30\% base-metal advantage) to 4\,817~kg~CO$_2$-eq (an 84\% advantage). Across the joint range of both parameters, the disassembly advantage remains between 30\% and 166\%. The qualitative result is robust; the precise magnitude is not, and we report the range rather than a point value.
+
+\subsection{Bulk-Electronics Recovery Rate}
+\label{sec:s-electronics}
+The recoverability-versus-overhead result depends most strongly on the treatment of the control-electronics stream, which is set to zero bulk recovery in the base case because no applicable system-level recovery pathway for it is represented in the background database. Since this stream grows to dominate system mass at high overhead, its assumed recovery rate directly scales the recoverable fraction there. We therefore vary it from 0\% to 26\%---the upper bound being the same precious-metal field-to-refinery rate, used here as a generous proxy for what any electronics recovery might achieve. The shaded band in Figure~\ref{fig:recover} shows the result: at 26\% electronics recovery the recoverable fraction falls from 56.0\% at low overhead to 33.3\% at fault-tolerant overhead, against 48.8\% to 12.7\% in the base case. The decline persists across the entire band---22.7 percentage points at the optimistic bound, 36.1 at the base case---because the electronics stream is unrecovered relative to the structural metals it displaces regardless of which rate within this range is assumed. The magnitude of the recoverable fraction depends on this parameter; the direction and steepness of its decline with overhead do not.
+
+\subsection{Base-Metal Recovery Rates and Displacement}
+\label{sec:s-metals}
+The bulk-metal recovery rates carry the recovery-route credits and are varied over the ranges reported in the recovery literature: aluminium 0.35--0.70, steel 0.80--0.90, and copper 0.43--0.60 \cite{graedel2011recycling, cullen2013aluminium, daehn2017copper, ruhrberg2006copper}. Because these rates apply to both recovery routes similarly, varying them shifts the absolute credits of shredding and disassembly together and leaves the difference between them---the quantity of interest---largely unchanged; across the ranges, the disassembly advantage on base metals stays within 27\% to 33\%. The displacement ratio, which scales the avoided-burden credit to reflect partial market substitution \cite{zink2016marketbased}, was varied from its base values (0.90 for aluminium and steel, 0.85 for copper and brass) up to the optimistic 1:1 bound. At 1:1 substitution the recovery credits increase by roughly 12\%, applied to both routes; the relative comparison is again preserved. A conservative bound on the stainless-steel fraction, in which the chromium and nickel content is treated as downcycled into carbon steel rather than recovered as alloy, reduces the steel credit modestly and does not alter any reported conclusion.
+
+\subsection{Disassembly Energy and Transport}
+\label{sec:s-energy}
+The disassembly route is charged 0.3~kWh per kilogram of manual-disassembly energy in the base case. No direct measurement exists for cryogenic quantum hardware; the value is bounded below by semi-automated printed-circuit-board disassembly (of order 0.2~kWh per board) and above by an upper estimate of about 10~kWh per kilogram for thermally intensive component separation. We varied the charge from 0.1 to 1.0~kWh per kilogram, spanning the realistic range, and retained the 10~kWh per kilogram figure as a hard upper bound. Varied alone with all other parameters at their base values, the disassembly route's global-warming credit changes by about 2\,700~kg~CO$_2$-eq across 0.1 to 1.0~kWh per kilogram, and its base-metal advantage over shredding narrows from 30\% to approximately zero at the upper end of that range; at the extreme 10~kWh per kilogram bound---an order of magnitude above any realistic value, equivalent to 96\,000~kWh for the machine---the energy charge reverses the base-metal advantage entirely. The combined effect of this parameter with the others is examined in Section~\ref{sec:s-montecarlo}. Transport to treatment, excluded from the base case, was tested at 100 to 1\,000~km of road freight; it adds on the order of a few hundred kilograms of CO$_2$-eq applied approximately equally to all four routes, shifting every route's absolute value together and leaving the comparisons between them unchanged.
+
+\subsection{Reconstruction of the Scaled Inventory}
+\label{sec:s-reconstruction}
+Finally, the recoverability-versus-overhead result depends on reconstructing the material inventory at overheads above the baseline, since the source itemizes only the low-overhead configuration (Section~\ref{sec:m-inventory}). The reconstruction uses the source's own subsystem scaling---a factor of 28.6 for physical-qubit-driven electronics and cabling against 1.67 for cryostat-driven structural mass---with the multiplexing factor and cryostat count interpolated log-linearly between the two configurations the source specifies. The dominant driver of the result is the large disparity between these two scaling factors, which is fixed by the source and not by the interpolation; plausible alternative interpolations of the intermediate points shift the curve slightly but preserve both its steep decline and its endpoints, which coincide with the source's two anchored configurations. The result is therefore a consequence of the source's published scaling, not of the interpolation method used to fill between its endpoints; the alternative-interpolation test is reported quantitatively in Section~\ref{sec:s-montecarlo}.
+
+\subsection{Probabilistic Uncertainty Analysis}
+\label{sec:s-montecarlo}
+The preceding subsections vary parameters one at a time. To assess their combined effect we performed a Monte Carlo analysis, drawing 20\,000 samples jointly from the plausible range of every major uncertain parameter and propagating each draw through the model. Table~\ref{tab:mc} lists the parameters and their sampling distributions; the recovery rates and displacement ratios use the ranges of Table~\ref{tab:rates} and Section~\ref{sec:s-metals}, the disassembly energy and gold factor are sampled log-uniformly over their literature ranges, and the interpolation used to reconstruct intermediate overheads (Section~\ref{sec:m-scaling}) is treated as a discrete uncertainty, drawn with equal probability as log-linear or linear.
+
+% ---- Table: Monte Carlo inputs ----
+\begin{table}[t]
+\caption{Parameters and sampling distributions for the Monte Carlo analysis (20\,000 draws). U denotes a uniform and LU a log-uniform distribution.}
+\label{tab:mc}
+\centering
+\begin{tabular}{lc}
+\hline
+Parameter & Distribution \\
+\hline
+Aluminium recovery, shred / disassembly & U(0.35, 0.55) / U(0.55, 0.70) \\
+Steel recovery & U(0.80, 0.90) \\
+Copper and brass recovery & U(0.43, 0.60) \\
+Bulk-electronics recovery & U(0.00, 0.26) \\
+Gold recovery (disassembly) & U(0.10, 0.26) \\
+Displacement, Al and steel & U(0.80, 1.00) \\
+Displacement, Cu and brass & U(0.70, 1.00) \\
+Disassembly energy (kWh/kg) & LU(0.1, 1.0) \\
+Primary-gold factor (kg CO$_2$-eq/kg) & LU(10\,700, 55\,500) \\
+Overhead interpolation & log-linear or linear, equal probability \\
+\hline
+\end{tabular}
+\end{table}
+
+The recoverability results are evaluated directly with the scaling model, without approximation. The climate comparison between the shred and disassembly routes cannot be evaluated by re-running the LCA software twenty thousand times, so it was evaluated with a linear surrogate calibrated to the openLCA results: the per-kilogram avoided-production factors for aluminium (4.72~kg~CO$_2$-eq/kg) and steel (1.51~kg~CO$_2$-eq/kg) were read from the openLCA contribution analysis, copper was assigned a representative primary-production factor, and one residual-disposal coefficient and one constant were calibrated so that the surrogate reproduces the base-case totals of both routes exactly. Because the underlying LCA is linear in the varied quantities, the surrogate propagates their uncertainty faithfully; it is nonetheless an approximation of the LCA rather than the LCA itself, and the climate intervals below should be read as such. The gold credit enters the surrogate as the external calculation of Section~\ref{sec:m-scenarios}.
+
+% ---- Figure: Monte Carlo distributions ----
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig5-montecarlo.png}
+\caption{Monte Carlo distribution of the climate advantage of disassembly over shredding, on base metals alone and including gold recovery, from the calibrated surrogate. The base-metal advantage is positive in 86\% of draws but its interval crosses zero; including gold, disassembly is superior in 99.8\% of draws.}
+\label{fig:mc}
+\end{figure}
+
+Table~\ref{tab:mcresults} reports the median and 95\% interval of each headline result, and the probability with which its direction holds. Two of the paper's central findings are robust in every draw. The recoverable fraction falls between the low- and high-overhead endpoints in 100\% of samples, by a median of 28.8 percentage points (95\% interval 21.6 to 35.9); the decline is certain even though the high-overhead value itself ranges from 12.8\% to 32.6\% depending chiefly on the electronics recovery rate, with the base-case value of 12.7\% at the conservative end of that range. The qLDPC code recovers a larger fraction than the surface code in 100\% of samples, by a median factor of 1.6 (95\% interval 1.3 to 2.2); the base-case factor of 1.96 lies at the upper end because it assumes zero electronics recovery, and crediting the electronics stream narrows the gap without ever closing it.
+
+% ---- Table: Monte Carlo results ----
+\begin{table}[t]
+\caption{Monte Carlo results for the headline comparisons: median, 95\% interval, and the fraction of draws in which the stated direction holds.}
+\label{tab:mcresults}
+\centering
+\begin{tabular}{lccc}
+\hline
+Result & Median & 95\% interval & Direction holds \\
+\hline
+Recoverability decline, 7 to 1000 (pts) & 28.8 & 21.6 -- 35.9 & 100\% \\
+Recoverable fraction at overhead 1000 (\%) & 22.8 & 12.8 -- 32.6 & -- \\
+qLDPC / surface-code recoverability & 1.6$\times$ & 1.3 -- 2.2$\times$ & 100\% \\
+Disassembly advantage, with gold (\%) & 82 & 19 -- 204 & 99.8\% \\
+Disassembly advantage, base metals (\%) & 21 & $-$15 -- 66 & 86\% \\
+\hline
+\end{tabular}
+\end{table}
+
+The disassembly-versus-shredding comparison requires a more careful statement than the base case alone suggests. When gold recovery is included, disassembly outperforms shredding in 99.8\% of draws, with a 95\% interval of $+19\%$ to $+204\%$ that lies entirely above zero. On base metals alone, however, the advantage is likely but not certain: it is positive in 86\% of draws, with an interval of $-15\%$ to $+66\%$ around a median of 21\%. The draws in which shredding wins are those at the upper end of the disassembly-energy range, where the energy charge exceeds the additional aluminium credit that disassembly earns. The base-metal case for disassembly is therefore sensitive to the cost of taking the machine apart, and it is the gold recovery that makes the route decisively worthwhile---a conclusion consistent with, and reinforcing, the gold findings of Sections~\ref{sec:r-scenarios} and~\ref{sec:d-gold}.
+
+Finally, the interpolation choice confirms the conclusion of Section~\ref{sec:s-reconstruction}. Switching from log-linear to linear interpolation shifts the absolute recoverable fraction at intermediate overheads by roughly ten percentage points, but leaves the ratio between the qLDPC and surface-code cases essentially unchanged (1.56 versus 1.61), and cannot affect the low- and high-overhead endpoints, which are anchored to the source's two published configurations by construction. The central results depend on the source's scaling relationships, not on the interpolation used to fill between them.
+
+
+% ============================================================
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Recoverability as an Architecture Decision}
+\label{sec:d-architecture}
+The central finding of this work reframes end-of-life recoverability from a waste-management problem into a design problem. Conventionally, how much of a product can be recovered is treated as a property of the recycling system that receives it. For a superconducting quantum computer we find instead that modelled recoverability is strongly influenced upstream, by the error-correction architecture, under the assumed superconducting-hardware scaling: the recoverable mass fraction falls from roughly one half to one eighth as the physical-to-logical overhead rises toward fault tolerance, and at equal logical capacity a low-overhead code recovers roughly 1.6 to 2 times the mass fraction of a high-overhead one. The mechanism is direct---higher overhead multiplies the control electronics and cabling, for which no recovery route is represented in the database, while the recoverable structural metals grow far more slowly---and it is a consequence of the source's own hardware scaling, not of any assumption particular to this study.
+
+This has a practical implication that the manufacturing-focused literature does not surface. Decisions made at design time for reasons of qubit economy---which error-correction code to adopt, how aggressively to multiplex control hardware---carry an end-of-life consequence that is invisible in a manufacturing or use-phase assessment but dominates the disposal outcome. The overhead that determines a machine's build cost and energy also strongly influences how much of it becomes unrecoverable waste. A design-for-recoverability strategy for quantum hardware is therefore not primarily a recycling-process question; it is substantially a question of architecture, and specifically of favouring the lower-overhead codes and hardware-efficient encodings that the field is already pursuing for independent reasons. The environmental case aligns with the engineering one.
+
+\subsection{Why This Is a Quantum-Specific Problem}
+\label{sec:d-quantum}
+End-of-life material recovery is, as a method, general: the same life-cycle machinery applies to a server, a medical scanner, or any other capital equipment. What makes the present analysis specific to quantum computing is not the method but the behaviour of the subject under it, along two axes that have no counterpart in classical hardware. Figure~\ref{fig:hardware} shows both.
+
+The first is that the material composition of the machine is strongly influenced by its error-correction architecture. A classical computer's material composition is fixed by its function; a superconducting quantum computer's is not. As the physical-to-logical overhead rises, the control electronics and cabling---shown in Figure~\ref{fig:hardware} as the components that scale with physical-qubit count---grow far faster than the cryostat and its structure, and the recoverable fraction falls accordingly. There is no classical analogue of a machine whose modelled recyclability depends on an error-correction parameter.
+
+The second is that the materials which make recovery hard exist only because of the quantum operating environment. The gold coating, the helium-3 charge, and the niobium-titanium superconducting wiring---the three materials highlighted in Figure~\ref{fig:hardware}---are present solely to sustain the millikelvin temperatures a superconducting processor requires. A classical machine carries none of them. These are also the materials with the poorest recovery prospects, so the streams that most degrade recoverability are precisely the ones quantum operation mandates. Table~\ref{tab:quantum-classical} summarizes the distinction.
+
+% ---- Figure: hardware anatomy ----
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig-hardware.png}
+\caption{Anatomy of a superconducting quantum computer. Components are coloured by whether they scale with cryostat count or with physical-qubit count; the latter grow far faster as error-correction overhead rises. The materials that most impede recovery---gold coating, helium-3, and niobium-titanium cabling---exist only to sustain millikelvin operation.}
+\label{fig:hardware}
+\end{figure}
+
+% ---- Table: quantum vs classical ----
+\begin{table}[t]
+\caption{End-of-life recovery: superconducting quantum hardware versus conventional computing hardware.}
+\label{tab:quantum-classical}
+\centering
+\begin{tabular}{p{0.30\columnwidth}p{0.28\columnwidth}p{0.28\columnwidth}}
+\hline
+ & Classical hardware & Superconducting quantum hardware \\
+\hline
+Material composition & Fixed by function & Strongly influenced by error-correction overhead \\
+Recoverability vs.\ scaling & Constant & Falls as overhead rises \\
+Hard-to-recover materials & Standard electronics & Gold coating, helium-3, NbTi \\
+Design lever on recovery & None architectural & Code choice, overhead, material selection \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{The Gold Envelope}
+\label{sec:d-gold}
+A second design lever emerges from the material that dominates both the source's production impact and our recovery analysis: the gold coating of the cryostat. Cordier \emph{et al.} identify this coating as responsible for the large majority of production impact, while noting it is an optional element included for conservatism \cite{cordier2025lca}. Our analysis adds the end-of-life dimension: the same gold is unrecoverable when the machine is shredded and only partially recoverable through disassembly, and its recovery credit---though carried by a hundredth of a percent of system mass---is large enough to widen the disassembly route's advantage materially. The gold thus sits at a decision point in both directions. Because it is optional at design time and problematic at end of life, reducing or eliminating it is the single most effective material-level intervention available, avoiding a large production burden and removing a stream that cannot be reliably recovered. Where the coating is retained, designing the plated components for clean separation---so that disassembly can route them to precious-metal recovery rather than losing them to a shredder---captures the credit that would otherwise be forfeited. Both are design-time choices, consistent with the paper's central theme.
+
+\subsection{Economic Value Retention}
+\label{sec:d-value}
+The environmental case has an economic counterpart that reinforces it. In circular-economy terms, end-of-life routes are ranked by how much of a product's embedded value they retain: landfill retains none, incineration only an energy fraction, material recycling the commodity value of the recovered metal, and disassembly the highest tier, because separating components intact preserves the option of direct reuse or remanufacture rather than destroying it in a shredder. The four routes assessed here map directly onto this value-retention hierarchy, and quantifying the recovered material value shows the same material dominating that the environmental analysis identified.
+
+Table~\ref{tab:value} estimates the market value of the material recovered by each route, using approximate mid-2026 prices---gold of order \$130\,000 per kilogram, copper \$7, aluminium \$2, and steel \$0.4 per kilogram---applied to the recovered masses of Section~\ref{sec:results}. Prices fluctuate and the absolute figures should be read as order-of-magnitude, but the structure is insensitive to price: gold is four to five orders of magnitude more valuable per unit mass than the base metals, so its share of recovered value is robust.
+
+% ---- Table: recovered material value ----
+\begin{table}[t]
+\caption{Estimated market value of recovered material for the shred and disassembly routes, at approximate mid-2026 metal prices. Gold, recoverable only via disassembly, dominates the recovered value despite its negligible mass.}
+\label{tab:value}
+\centering
+\begin{tabular}{lcc}
+\hline
+Recovered stream & Shred (\$) & Disassemble (\$) \\
+\hline
+Aluminium        & 2\,800 & 4\,040 \\
+Steel            & 910    & 910 \\
+Copper and brass & 2\,320 & 2\,580 \\
+Gold             & 0      & 28\,860 \\
+\hline
+\textbf{Total}   & \textbf{6\,030} & \textbf{36\,390} \\
+Gold share of total & 0\% & 79\% \\
+\hline
+\end{tabular}
+\end{table}
+
+Two results follow, each parallel to the environmental findings. On base metals alone, disassembly recovers roughly 25\% more value than shredding---the same modest advantage seen in the climate comparison, and for the same reason, that separation raises recovery rates. Including gold, the picture changes entirely: recovered gold accounts for about 79\% of the total recovered value in the disassembly route, so disassembly recovers roughly six times the economic value of shredding, almost all of it carried by 0.2~kg of gold. The economic and environmental analyses thus converge on the same conclusion: gold is the decisive material at end of life on both axes, and the design responses are the same---either design the plated components for clean separation so that disassembly can capture their value and avoided burden, or reduce the gold at the outset, as the source indicates is feasible.
+
+The value-retention framing adds one further consideration beyond material value. Shredding forecloses the higher tiers of the hierarchy: once a component is shredded, only its commodity metal content can be recovered, and any residual function is destroyed. Disassembly preserves the option of component reuse or remanufacture---the value-retention strategies that retain the most embedded value---which is particularly relevant for a machine whose control electronics and cabling, though difficult to recycle as material, may retain functional value as components. Recovery-oriented handling therefore not only performs better on the metrics quantified here but keeps open the higher-value pathways that a material-only assessment does not capture.
+
+\subsection{A Methodological Caution for Avoided-Burden Accounting}
+\label{sec:d-method}
+Our analysis surfaced a background-data hazard of independent interest to practitioners applying avoided-burden accounting to metals. Several metal datasets in the inventory database embed an end-of-life recycling credit as a negative elementary-flow emission. When such a dataset is used as an avoided product---the standard construction for crediting recovery---the sign of the embedded flow inverts, converting an intended credit into a spurious burden and producing physically implausible results in the affected impact categories. In this study the effect appeared in the toxicity indicators and was large enough to be unmistakable, which is why those indicators are reported but excluded from our conclusions. The general lesson is that datasets carrying embedded life-cycle credits are unsafe as avoided products without inspection of their elementary flows; practitioners should verify the sign convention of any metal dataset before using it in system expansion. We report this as a cautionary finding because the failure is silent---it produces a plausible-looking number rather than an error---and is easily missed.
+
+\subsection{Modality Contrast: Neutral-Atom Hardware}
+\label{sec:d-modality}
+The burdens this work quantifies are specific to the superconducting modality. The materials that make recovery hard---the gold coating, the helium-3 charge, and the niobium-titanium superconducting wiring---exist because the processor must be held at millikelvin temperatures in a dilution refrigerator. Modalities that do not require this operating environment avoid the burden at its source. Neutral-atom processors, which implement error correction on arrays of atoms held in optical traps at room-temperature vacuum \cite{bluvstein2023logical}, carry no dilution refrigerator, no gold-plated cryostat, and no helium-3 inventory. The material and recoverability profile of such a machine at end of life would differ fundamentally from the one assessed here, and the architecture-dependent scaling we identify would take an entirely different form. This points to a broader design-for-recoverability consideration operating at the level of modality choice, above that of code choice, and marks a natural extension of the present analysis; a comparable end-of-life inventory for a non-cryogenic modality does not yet exist and would be required to make the comparison quantitative.
+
+% ============================================================
+\section{Limitations}
+\label{sec:limitations}
+
+Several limitations bound the interpretation of these results. First, the material inventory is inherited from a single published source \cite{cordier2025lca}, and only its low-overhead configuration is itemized at the component level; the higher-overhead points are reconstructed by applying the source's own per-subsystem scaling ratios, with the multiplexing factor and cryostat count interpolated between the two configurations the source specifies. The reconstruction is faithful to the source's scaling but is not an independently itemized inventory, and the intermediate points inherit the approximation. Second, the background database (USLCI) is United States-based and contains processes of varying vintage, some predating the study period by more than a decade; absolute impact magnitudes are consequently not comparable to those of the source study, which used a different database and characterization method, and all comparisons drawn here are between scenarios within a single consistent framework. Third, the control-electronics stream is assigned zero bulk recovery because no applicable system-level recovery pathway for it is represented in the database---a limitation of the selected data rather than a physical impossibility; while the recoverability decline is robust to this assumption across the tested range (Section~\ref{sec:s-electronics}), the absolute recoverable fraction depends on it. Fourth, the gold pathway is computed outside the database from literature impact factors, because no primary-gold process exists in the background data; the associated uncertainty is large and is reported as a range rather than a point value (Section~\ref{sec:s-gold}). Fifth, the toxicity indicators are unreliable owing to the embedded-credit artefact described in Section~\ref{sec:d-method} and are excluded from our conclusions, which rest on the global-warming and mineral-resource-scarcity indicators. Sixth, helium-3 is excluded from the boundary because no quantitative reclaim efficiency for decommissioned dilution refrigerators has been published; given its cost and criticality, its recovery is an important subject that a dedicated inventory could address. Finally, the recovery of micrometre-scale gold plating and the disassembly energy for cryogenic hardware are both estimated from analogous processes rather than measured on quantum hardware, as such measurements do not yet exist. The principal finding---that modelled recoverability declines with error-correction overhead---holds in every draw of the probabilistic analysis; the finding that disassembly outperforms shredding holds in 99.8\% of draws once gold recovery is included, and in 86\% of draws on base metals alone (Section~\ref{sec:s-montecarlo}).
+
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+To the authors' knowledge, this work presented the first quantitative comparison of end-of-life material-recovery pathways for superconducting quantum-computing hardware. Modelling the retirement of a superconducting quantum computer under four routes spanning disposal to full recovery, and reporting results per logical qubit so that machines of different scale can be compared on equal terms, we established three results. In the base case, full disassembly with targeted recovery reduces the climate impact of end-of-life handling by roughly 30\% relative to mechanical shredding even after the disassembly route is charged its own energy; under joint parameter uncertainty this advantage is likely but sensitive to disassembly energy, and becomes robust once gold recovery is included, so recovery-oriented handling is justified on its environmental merits. More significantly, the fraction of a machine that can be recovered is strongly influenced not only by the recycling system but by the error-correction architecture: under the assumed hardware-scaling relationships it falls from about one half to one eighth as the physical-to-logical overhead rises toward fault tolerance, and the unrecoverable mass per logical qubit rises seventeenfold across the same range, because higher overhead concentrates mass in control electronics for which no system-level recovery pathway is represented in the database used. The choice of error-correction code alone changes the recoverable fraction by a factor of roughly 1.6 to 2 at equal logical capacity. End-of-life recoverability is therefore substantially shaped at design time, by decisions---code selection and the reduction of dispensable high-impact materials such as the optional gold coating---made for reasons of qubit economy long before the machine is retired. As quantum computing scales, the architectures chosen for computational reasons will also strongly influence the recoverability of the resulting hardware waste; the environmental and engineering incentives point the same way, toward the lower-overhead, hardware-efficient designs the field is already pursuing. Extending this analysis to non-cryogenic modalities, and grounding the electronics-recovery and helium-3 pathways in measured data, are the natural next steps.
+
+% ============================================================
+
+% ============================================================
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\end{document}
